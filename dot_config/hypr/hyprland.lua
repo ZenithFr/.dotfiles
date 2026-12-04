@@ -91,6 +91,19 @@ hl.env("HYPRCURSOR_SIZE", "24")
 -----------------------
 
 -- Refer to https://wiki.hypr.land/configuring/core/config-options/
+local layoutStateFile = (os.getenv("HOME") or "") .. "/.local/state/hypr-layout"
+local function get_saved_layout()
+    local f = io.open(layoutStateFile, "r")
+    if f then
+        local val = f:read("*l")
+        f:close()
+        if val == "dwindle" or val == "scrolling" or val == "master" then
+            return val
+        end
+    end
+    return "dwindle"
+end
+
 hl.config({
     general = {
         gaps_in  = 3,
@@ -109,7 +122,7 @@ hl.config({
         -- Please see https://wiki.hypr.land/configuring/extra/tearing/ before you turn this on
         allow_tearing = false,
 
-        layout = "dwindle",
+        layout = get_saved_layout(),
     },
 
     decoration = {
@@ -285,7 +298,7 @@ hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(menu))
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))    -- dwindle only
 
-local cycleLayoutCmd = 'cur=$(hyprctl getoption general:layout | awk \'/str:/{print $2}\'); case "$cur" in dwindle) next="scrolling" ;; scrolling) next="master" ;; *) next="dwindle" ;; esac; hyprctl eval "hl.config({ general = { layout = \\"$next\\" } })" && hyprctl notify -1 1500 "rgb(89b4fa)" "Layout: $next"'
+local cycleLayoutCmd = 'cur=$(hyprctl getoption general:layout | awk \'/str:/{print $2}\'); case "$cur" in dwindle) next="scrolling" ;; scrolling) next="master" ;; *) next="dwindle" ;; esac; mkdir -p "$HOME/.local/state" && printf "%s\\n" "$next" > "$HOME/.local/state/hypr-layout" && hyprctl eval "hl.config({ general = { layout = \\"$next\\" } })" && hyprctl notify -1 1500 "rgb(89b4fa)" "Layout: $next"'
 hl.bind(mainMod .. " + H", hl.dsp.exec_cmd(cycleLayoutCmd))
 
 -- Global copy/paste (sends Ctrl+Shift+C/V in terminals, Ctrl+C/V elsewhere)
