@@ -1,0 +1,38 @@
+# History Configuration
+HISTFILE=~/.zsh_history
+HISTSIZE=10000
+SAVEHIST=10000
+setopt SHARE_HISTORY HIST_IGNORE_DUPS HIST_IGNORE_SPACE
+
+# Completion Configuration
+autoload -Uz compinit && compinit
+zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'
+zstyle ':completion:*' menu select
+
+# Fixes on keysbinds
+bindkey '^[span_1](start_span)[[3~' delete-char
+bindkey '^[[H' beginning-of-line
+bindkey '^[[F' end-of-line
+bindkey '^[[1;5C' forward-word
+bindkey '^[[1;5D' backward-word
+
+#Fedora packaged plugins (syntax highlight should always be last one)
+source /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh
+source /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+eval "$(starship init zsh)"
+
+# Modern CLI integrations
+source <(fzf --zsh)
+eval "$(zoxide init zsh)"
+
+alias ls='eza --icons --group-directories-first'
+alias ll='eza -la --icons --group-directories-first'
+alias cat='bat --paging=never'
+alias cm='chezmoi'
+alias lazydots='lazygit -p "$(chezmoi source-path)"'
+
+
+
+# Added by Antigravity CLI installer
+export PATH="/home/zenith/.local/bin:$PATH"
+export PATH="/home/zenith/.local/bin:$PATH"
